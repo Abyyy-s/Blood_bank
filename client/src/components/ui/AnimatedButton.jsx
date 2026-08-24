@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import clsx from 'clsx';
 import { Loader2 } from 'lucide-react';
+import clsx from 'clsx';
 
-const AnimatedButton = ({
+export default function AnimatedButton({
   children,
   variant = 'primary',
   size = 'md',
@@ -12,40 +12,40 @@ const AnimatedButton = ({
   icon,
   className,
   ...rest
-}) => {
-  const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#dc2626] disabled:opacity-50 disabled:cursor-not-allowed';
+}) {
+  const baseStyles =
+    'relative inline-flex items-center justify-center gap-2 rounded-xl font-medium tracking-tight transition-all select-none cursor-pointer focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed active:brightness-95';
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-7 py-3 text-base',
+    sm: 'px-3 py-1.5 text-xs font-semibold rounded-lg',
+    md: 'px-4 py-2 text-sm font-semibold rounded-xl',
+    lg: 'px-6 py-2.5 text-sm sm:text-base font-semibold rounded-xl',
   };
 
   const variants = {
-    primary: 'bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white hover:from-[#b91c1c] hover:to-[#7f1d1d] shadow-md',
-    secondary: 'bg-[var(--color-glass-bg,rgba(15,23,42,0.65))] border border-[var(--color-glass-border,rgba(255,255,255,0.08))] text-slate-100 hover:bg-slate-800/50',
-    danger: 'bg-red-500 text-white hover:bg-red-600 shadow-md',
-    ghost: 'bg-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/50',
+    primary:
+      'bg-crimson hover:bg-crimson-hover text-white border border-rose-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.4),0_0_20px_-4px_rgba(225,29,72,0.35)] active:shadow-inner',
+    secondary:
+      'bg-surface-elevated hover:bg-surface-hover text-zinc-100 border border-white/[0.09] hover:border-white/[0.16] shadow-[0_1px_2px_rgba(0,0,0,0.6)]',
+    ghost:
+      'bg-transparent hover:bg-white/[0.05] text-zinc-400 hover:text-zinc-100 border border-transparent',
+    danger:
+      'bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-800/60 shadow-[0_1px_2px_rgba(0,0,0,0.5)]',
   };
 
   return (
     <motion.button
-      className={clsx(
-        baseStyles,
-        sizes[size],
-        variants[variant],
-        className
-      )}
+      whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 28 }}
       disabled={disabled || loading}
-      whileTap={{ scale: 0.97 }}
-      whileHover={{ y: -1 }}
+      className={clsx(baseStyles, sizes[size], variants[variant], className)}
       {...rest}
     >
-      {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-      {!loading && icon && <span className="flex-shrink-0">{icon}</span>}
-      {children}
+      {loading && (
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-current shrink-0" />
+      )}
+      {!loading && icon && <span className="shrink-0">{icon}</span>}
+      <span>{children}</span>
     </motion.button>
   );
-};
-
-export default AnimatedButton;
+}

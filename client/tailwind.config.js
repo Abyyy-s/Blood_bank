@@ -7,35 +7,56 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: '#020617',
-        surface: '#0f172a',
-        elevated: '#1e293b',
-        'border-subtle': '#334155',
+        void: '#09090b',       // Deep obsidian base (zinc-950)
+        canvas: '#0c0a09',     // Warm stone-950 secondary
+        surface: {
+          DEFAULT: '#121215',  // Matte container background
+          elevated: '#18181b', // Elevated card / modal surface
+          hover: '#202024',
+          subtle: '#27272a',
+        },
+        border: {
+          subtle: 'rgba(255, 255, 255, 0.07)',
+          specular: 'rgba(255, 255, 255, 0.14)',
+          active: 'rgba(255, 255, 255, 0.22)',
+        },
         crimson: {
-          DEFAULT: '#dc2626',
-          deep: '#991b1b',
-          glow: 'rgba(220, 38, 38, 0.15)',
-          soft: 'rgba(220, 38, 38, 0.08)',
+          DEFAULT: '#e11d48',  // Apple/Linear precision red/rose
+          hover: '#f43f5e',
+          deep: '#be123c',
+          dark: '#881337',
+          glow: 'rgba(225, 29, 72, 0.14)',
+          soft: 'rgba(225, 29, 72, 0.08)',
         },
         glass: {
-          bg: 'rgba(15, 23, 42, 0.65)',
+          bg: 'rgba(18, 18, 21, 0.72)',
           border: 'rgba(255, 255, 255, 0.08)',
-          'border-hover': 'rgba(255, 255, 255, 0.14)',
+          'border-hover': 'rgba(255, 255, 255, 0.15)',
         },
       },
       fontFamily: {
         heading: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        body: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        body: ['DM Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {
-        'xl': '1rem',
-        '2xl': '1.25rem',
-        '3xl': '1.5rem',
+        'xs': '0.375rem',
+        'sm': '0.5rem',
+        'md': '0.75rem',
+        'lg': '1rem',
+        'xl': '1.25rem',
+        '2xl': '1.5rem',
+        '3xl': '2rem',
       },
       boxShadow: {
-        'glass': '0 8px 32px rgba(0, 0, 0, 0.3)',
-        'crimson': '0 0 40px rgba(220, 38, 38, 0.15)',
-        'elevated': '0 20px 60px rgba(0, 0, 0, 0.4)',
+        'specular': 'inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 20px 40px -15px rgba(0, 0, 0, 0.7)',
+        'elevated': 'inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 25px 50px -12px rgba(0, 0, 0, 0.85)',
+        'glow-crimson': '0 0 25px -4px rgba(225, 29, 72, 0.28), 0 0 50px -10px rgba(225, 29, 72, 0.12)',
+        'glow-crimson-subtle': '0 0 20px -2px rgba(225, 29, 72, 0.15)',
+      },
+      letterSpacing: {
+        'tighter': '-0.04em',
+        'tight': '-0.025em',
       },
     },
   },

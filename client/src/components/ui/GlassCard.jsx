@@ -2,47 +2,48 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import clsx from 'clsx';
 
-const GlassCard = ({
+export default function GlassCard({
   children,
   className,
   variant = 'default',
   hover = true,
   as = 'div',
   ...rest
-}) => {
+}) {
   const Component = motion[as] || motion.div;
 
-  const baseStyles = 'backdrop-blur-xl rounded-xl border transition-all duration-300';
-  
   const variants = {
-    default: 'bg-[var(--color-glass-bg,rgba(15,23,42,0.65))] border-[var(--color-glass-border,rgba(255,255,255,0.08))]',
-    elevated: 'bg-[var(--color-elevated,rgba(30,41,59,0.8))] border-[var(--color-glass-border,rgba(255,255,255,0.08))] shadow-lg',
-    crimson: 'bg-[var(--color-glass-bg,rgba(15,23,42,0.65))] border-[#dc2626] shadow-[0_0_15px_rgba(220,38,38,0.1)] hover:shadow-[0_0_20px_rgba(220,38,38,0.3)]',
+    default:
+      'bg-surface/80 border border-white/[0.08] backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_-8px_rgba(0,0,0,0.6)]',
+    elevated:
+      'bg-surface-elevated/90 border border-white/[0.1] backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_48px_-12px_rgba(0,0,0,0.75)]',
+    crimson:
+      'bg-surface/85 border border-rose-500/30 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_0_24px_-6px_rgba(225,29,72,0.22)]',
+    subtle:
+      'bg-surface/50 border border-white/[0.05] backdrop-blur-md',
   };
 
-  const hoverProps = hover
+  const hoverAnimation = hover
     ? {
-        whileHover: { 
+        whileHover: {
           y: -2,
-          transition: { duration: 0.2, ease: "easeOut" }
-        }
+          transition: { type: 'spring', stiffness: 350, damping: 28 },
+        },
       }
     : {};
 
   return (
     <Component
       className={clsx(
-        baseStyles,
+        'rounded-2xl transition-colors duration-200',
         variants[variant],
-        hover && 'hover:border-white/20 hover:shadow-xl',
+        hover && 'hover:border-white/[0.14]',
         className
       )}
-      {...hoverProps}
+      {...hoverAnimation}
       {...rest}
     >
       {children}
     </Component>
   );
-};
-
-export default GlassCard;
+}

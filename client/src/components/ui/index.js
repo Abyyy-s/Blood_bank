@@ -4,4 +4,4 @@ export { default as BloodGroupBadge } from './BloodGroupBadge';
 export { default as FloatingInput } from './FloatingInput';
 export { default as Modal } from './Modal';
 export { default as StatusBadge } from './StatusBadge';
-export { ToastProvider, useToast } from './Toast';
+export { default as toast, ToastProvider, useToast, Toaster } from './Toast';

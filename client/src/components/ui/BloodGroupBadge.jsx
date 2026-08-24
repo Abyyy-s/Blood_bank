@@ -2,58 +2,88 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import clsx from 'clsx';
 
-const colors = {
-  'A+': { bg: 'bg-rose-500/20', border: 'border-rose-500/30', text: 'text-rose-500', fill: 'bg-rose-500', shadow: 'shadow-rose-500/30' },
-  'A-': { bg: 'bg-pink-500/20', border: 'border-pink-500/30', text: 'text-pink-500', fill: 'bg-pink-500', shadow: 'shadow-pink-500/30' },
-  'B+': { bg: 'bg-orange-500/20', border: 'border-orange-500/30', text: 'text-orange-500', fill: 'bg-orange-500', shadow: 'shadow-orange-500/30' },
-  'B-': { bg: 'bg-amber-500/20', border: 'border-amber-500/30', text: 'text-amber-500', fill: 'bg-amber-500', shadow: 'shadow-amber-500/30' },
-  'AB+': { bg: 'bg-violet-500/20', border: 'border-violet-500/30', text: 'text-violet-500', fill: 'bg-violet-500', shadow: 'shadow-violet-500/30' },
-  'AB-': { bg: 'bg-purple-500/20', border: 'border-purple-500/30', text: 'text-purple-500', fill: 'bg-purple-500', shadow: 'shadow-purple-500/30' },
-  'O+': { bg: 'bg-emerald-500/20', border: 'border-emerald-500/30', text: 'text-emerald-500', fill: 'bg-emerald-500', shadow: 'shadow-emerald-500/30' },
-  'O-': { bg: 'bg-teal-500/20', border: 'border-teal-500/30', text: 'text-teal-500', fill: 'bg-teal-500', shadow: 'shadow-teal-500/30' },
+const BLOOD_THEMES = {
+  'A+': {
+    accent: 'text-rose-400',
+    selectedBg: 'bg-rose-600 text-white border-rose-500 shadow-[0_0_16px_rgba(225,29,72,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-rose-300 border-rose-500/20 hover:border-rose-500/40',
+  },
+  'A-': {
+    accent: 'text-rose-400',
+    selectedBg: 'bg-rose-700 text-white border-rose-600 shadow-[0_0_16px_rgba(190,18,60,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-rose-300 border-rose-500/20 hover:border-rose-500/40',
+  },
+  'B+': {
+    accent: 'text-amber-400',
+    selectedBg: 'bg-amber-600 text-white border-amber-500 shadow-[0_0_16px_rgba(217,119,6,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-amber-300 border-amber-500/20 hover:border-amber-500/40',
+  },
+  'B-': {
+    accent: 'text-amber-400',
+    selectedBg: 'bg-amber-700 text-white border-amber-600 shadow-[0_0_16px_rgba(180,83,9,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-amber-300 border-amber-500/20 hover:border-amber-500/40',
+  },
+  'AB+': {
+    accent: 'text-purple-400',
+    selectedBg: 'bg-purple-600 text-white border-purple-500 shadow-[0_0_16px_rgba(147,51,234,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-purple-300 border-purple-500/20 hover:border-purple-500/40',
+  },
+  'AB-': {
+    accent: 'text-purple-400',
+    selectedBg: 'bg-purple-700 text-white border-purple-600 shadow-[0_0_16px_rgba(126,34,206,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-purple-300 border-purple-500/20 hover:border-purple-500/40',
+  },
+  'O+': {
+    accent: 'text-emerald-400',
+    selectedBg: 'bg-emerald-600 text-white border-emerald-500 shadow-[0_0_16px_rgba(5,150,105,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-emerald-300 border-emerald-500/20 hover:border-emerald-500/40',
+  },
+  'O-': {
+    accent: 'text-emerald-400',
+    selectedBg: 'bg-emerald-700 text-white border-emerald-600 shadow-[0_0_16px_rgba(4,120,87,0.4)]',
+    unselectedBg: 'bg-zinc-900/90 text-emerald-300 border-emerald-500/20 hover:border-emerald-500/40',
+  },
 };
 
-const BloodGroupBadge = ({
+export default function BloodGroupBadge({
   group,
   selected = false,
   selectable = false,
   onClick,
   size = 'md',
-  className
-}) => {
+  className,
+}) {
   const Component = selectable ? motion.button : motion.span;
-  const color = colors[group] || colors['O+'];
+  const theme = BLOOD_THEMES[group] || BLOOD_THEMES['O+'];
 
   const sizes = {
-    sm: 'w-8 h-8 text-xs font-bold',
-    md: 'w-10 h-10 text-sm font-bold',
-    lg: 'w-12 h-12 text-base font-extrabold',
+    sm: 'w-7 h-7 text-xs font-mono font-bold rounded-lg',
+    md: 'w-9 h-9 text-xs sm:text-sm font-mono font-bold rounded-xl',
+    lg: 'w-11 h-11 text-sm sm:text-base font-mono font-bold rounded-xl',
   };
 
-  const interactiveProps = selectable ? {
-    whileHover: { scale: 1.05 },
-    whileTap: { scale: 0.95 },
-    onClick: onClick
-  } : {};
+  const interactiveProps = selectable
+    ? {
+        whileTap: { scale: 0.94 },
+        whileHover: { y: -1 },
+        transition: { type: 'spring', stiffness: 450, damping: 25 },
+        onClick,
+        type: 'button',
+      }
+    : {};
 
   return (
     <Component
-      layout
       className={clsx(
-        'inline-flex items-center justify-center rounded-full border transition-colors',
+        'relative inline-flex items-center justify-center border transition-colors select-none tabular-nums',
         sizes[size],
-        selected 
-          ? `${color.fill} text-white shadow-[0_0_15px_rgba(0,0,0,0.5)] ${color.shadow}` 
-          : `bg-[#0f172a] ${color.border} ${color.text}`,
-        selectable && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 focus-visible:ring-offset-[#020617]',
+        selected ? theme.selectedBg : theme.unselectedBg,
+        selectable && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50',
         className
       )}
-      animate={selected ? { scale: 1.05 } : { scale: 1 }}
       {...interactiveProps}
     >
       {group}
     </Component>
   );
-};
-
-export default BloodGroupBadge;
+}

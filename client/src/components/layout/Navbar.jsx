@@ -1,28 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Menu, X, Shield, User, LogOut, ArrowRight, Activity, Droplets, Users, ClipboardList } from 'lucide-react';
+import { Heart, Menu, X, LogOut, ArrowRight, Activity, Users, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
-import { useToast } from '../ui/Toast';
+import { toast } from '../ui/Toast';
 import clsx from 'clsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 15);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -37,10 +35,10 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       await logout();
-      toast('Signed out successfully', 'info');
+      toast.info('Signed out of session');
       navigate('/');
-    } catch (e) {
-      toast('Failed to sign out', 'error');
+    } catch (_err) {
+      toast.error('Failed to sign out');
     }
   };
 
@@ -48,28 +46,28 @@ export default function Navbar() {
     <>
       <header
         className={clsx(
-          'fixed top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-40 max-w-7xl mx-auto transition-all duration-300',
-          scrolled ? 'shadow-2xl shadow-black/60' : 'shadow-lg shadow-black/20'
+          'fixed top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-40 max-w-6xl mx-auto transition-all duration-300',
+          scrolled ? 'shadow-[0_16px_36px_-10px_rgba(0,0,0,0.85)]' : 'shadow-lg shadow-black/40'
         )}
       >
-        <div className="glass rounded-2xl px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between border border-white/10 backdrop-blur-2xl bg-slate-950/70">
+        <div className="rounded-2xl px-4 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between border border-white/[0.08] backdrop-blur-2xl bg-surface/85 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-red-500 flex items-center justify-center text-white shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform">
-              <Heart className="w-5 h-5 fill-white/20" />
+          <Link to="/" className="flex items-center gap-2.5 group select-none">
+            <div className="w-8 h-8 rounded-xl bg-crimson flex items-center justify-center text-white shadow-[0_0_16px_rgba(225,29,72,0.4)] group-hover:scale-105 transition-transform">
+              <Heart className="w-4 h-4 fill-white/20" />
             </div>
             <div className="flex flex-col">
-              <span className="font-heading font-extrabold text-lg text-white tracking-tight leading-none group-hover:text-red-400 transition-colors">
+              <span className="font-heading font-extrabold text-base text-white tracking-tight leading-none group-hover:text-rose-400 transition-colors">
                 Life Link
               </span>
-              <span className="text-[10px] font-semibold text-red-400/90 tracking-widest uppercase mt-0.5">
-                Blood Network
+              <span className="text-[9px] font-mono font-semibold text-rose-400/90 tracking-widest uppercase mt-0.5">
+                Operations
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-900/60 p-1.5 rounded-xl border border-white/5">
+          {/* Desktop Navigation Links with Spring Layout Pill */}
+          <nav className="hidden md:flex items-center gap-1 bg-surface-elevated/80 p-1 rounded-xl border border-white/[0.06]">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
               const Icon = link.icon;
@@ -78,18 +76,18 @@ export default function Navbar() {
                   key={link.path}
                   to={link.path}
                   className={clsx(
-                    'relative px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2',
-                    isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                    'relative px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors flex items-center gap-1.5 select-none',
+                    isActive ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
                   )}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeNavIndicator"
-                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-600/30 to-red-900/30 border border-red-500/40"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-lg bg-crimson shadow-[0_0_12px_rgba(225,29,72,0.3)]"
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     />
                   )}
-                  <Icon className={clsx('w-4 h-4 relative z-10', isActive ? 'text-red-400' : 'text-slate-500')} />
+                  <Icon className={clsx('w-3.5 h-3.5 relative z-10', isActive ? 'text-white' : 'text-zinc-500')} />
                   <span className="relative z-10">{link.name}</span>
                 </Link>
               );
@@ -97,18 +95,18 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action: Auth / User Profile */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
             {user ? (
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-slate-900/80 border border-white/10 px-3 py-1.5 rounded-xl">
-                  <div className="w-6 h-6 rounded-full bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 text-xs font-bold">
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 bg-surface-elevated border border-white/[0.08] px-2.5 py-1 rounded-xl">
+                  <div className="w-5 h-5 rounded-lg bg-crimson/20 border border-rose-500/30 flex items-center justify-center text-rose-400 text-[10px] font-mono font-bold">
                     {user.name ? user.name[0].toUpperCase() : 'U'}
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-xs font-semibold text-slate-200 leading-tight max-w-[120px] truncate">
+                    <span className="text-xs font-semibold text-zinc-200 leading-tight max-w-[100px] truncate">
                       {user.name}
                     </span>
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-red-400">
+                    <span className="text-[8px] font-mono font-bold uppercase tracking-wider text-rose-400">
                       {user.role}
                     </span>
                   </div>
@@ -117,45 +115,45 @@ export default function Navbar() {
                 <button
                   onClick={handleLogout}
                   title="Sign out"
-                  className="p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer"
+                  className="p-1.5 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors cursor-pointer"
                   aria-label="Sign out"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
               <Link
                 to="/login"
-                className="group relative inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 shadow-md shadow-red-900/30 transition-all active:scale-95 cursor-pointer"
+                className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold text-white bg-crimson hover:bg-crimson-hover shadow-[0_0_16px_rgba(225,29,72,0.3)] transition-all active:scale-98 cursor-pointer"
               >
-                <span>Portal Login</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <span>Portal Sign In</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             )}
           </div>
 
-          {/* Mobile Hamburger Toggle */}
+          {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 border border-white/10"
+            className="md:hidden p-1.5 rounded-xl text-zinc-300 hover:text-white bg-surface-elevated border border-white/[0.08]"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </header>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-3 top-20 z-30 md:hidden rounded-2xl glass bg-slate-950/95 border border-white/10 p-5 shadow-2xl backdrop-blur-2xl"
+            initial={{ opacity: 0, y: -15, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -15, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            className="fixed inset-x-3 top-16 z-30 md:hidden rounded-2xl bg-surface-elevated/95 border border-white/[0.1] p-5 shadow-2xl backdrop-blur-2xl"
           >
-            <nav className="flex flex-col gap-2 mb-6">
+            <nav className="flex flex-col gap-1.5 mb-5">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.path;
                 const Icon = link.icon;
@@ -164,45 +162,43 @@ export default function Navbar() {
                     key={link.path}
                     to={link.path}
                     className={clsx(
-                      'flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
+                      'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all',
                       isActive
-                        ? 'bg-red-600/20 text-red-300 border border-red-500/30 font-semibold'
-                        : 'text-slate-300 hover:bg-slate-900/60'
+                        ? 'bg-crimson text-white'
+                        : 'text-zinc-300 hover:bg-white/[0.06]'
                     )}
                   >
-                    <Icon className={clsx('w-5 h-5', isActive ? 'text-red-400' : 'text-slate-400')} />
+                    <Icon className="w-4 h-4 shrink-0" />
                     <span>{link.name}</span>
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
+            <div className="pt-3 border-t border-white/[0.08]">
               {user ? (
-                <div className="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-white/5">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 font-bold">
+                <div className="flex items-center justify-between bg-surface p-3 rounded-xl border border-white/[0.06]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-crimson/20 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xs font-mono font-bold">
                       {user.name ? user.name[0].toUpperCase() : 'U'}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-white">{user.name}</div>
-                      <div className="text-xs text-red-400 font-medium">{user.role}</div>
+                      <div className="text-xs font-semibold text-white">{user.name}</div>
+                      <div className="text-[10px] font-mono text-rose-400 uppercase font-bold">{user.role}</div>
                     </div>
                   </div>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition-colors"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Logout</span>
+                    Logout
                   </button>
                 </div>
               ) : (
                 <Link
                   to="/login"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-800 shadow-lg shadow-red-900/40"
+                  className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white bg-crimson shadow-md"
                 >
-                  <User className="w-4 h-4" />
                   <span>Sign In to Workspace</span>
                 </Link>
               )}

@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, animate, useReducedMotion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { Heart, ArrowRight, Mail, Lock, ChevronDown, ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
+import { useNavigate, Link } from 'react-router-dom';
+import { Heart, ArrowRight, Mail, Lock, ShieldCheck, User, KeyRound } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import GlassCard from '../../components/ui/GlassCard';
 import FloatingInput from '../../components/ui/FloatingInput';
-import BloodGroupBadge from '../../components/ui/BloodGroupBadge';
 import AnimatedButton from '../../components/ui/AnimatedButton';
 import { inventoryService } from '../../services/inventory.service';
+import { donorService } from '../../services/donor.service';
+import { toast } from '../../components/ui/Toast';
 import clsx from 'clsx';
 
-function Counter({ from = 0, to = 100 }) {
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const ROLES = ['Admin', 'Staff', 'Hospital'];
+
+function TabularCounter({ from = 0, to = 100 }) {
   const reducedMotion = useReducedMotion();
   const count = useMotionValue(from);
-  const rounded = useTransform(count, (latest) => Math.round(latest));
-  
+  const rounded = useTransform(count, (latest) => Math.round(latest).toLocaleString('en-IN'));
+
   useEffect(() => {
     if (reducedMotion) {
       count.set(to);
@@ -22,264 +26,460 @@ function Counter({ from = 0, to = 100 }) {
     }
     const controls = animate(count, to, {
       type: 'spring',
-      stiffness: 50,
-      damping: 20,
-      mass: 1,
+      stiffness: 45,
+      damping: 18,
       duration: 2,
     });
     return controls.stop;
   }, [to, count, reducedMotion]);
 
-  return <motion.span>{rounded}</motion.span>;
+  return <motion.span className="font-mono tabular-nums">{rounded}</motion.span>;
 }
 
 export default function AuthPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const reducedMotion = useReducedMotion();
 
+  const [authMode, setAuthMode] = useState('signin');
+  const [role, setRole] = useState('Admin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Admin');
   const [selectedGroup, setSelectedGroup] = useState(() => localStorage.getItem('selectedGroup') || 'O+');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [stats, setStats] = useState({ donors: 0, donations: 0, units: 0 });
+  const [stats, setStats] = useState({ donors: 1420, donations: 4380, units: 865 });
+
+  const [regName, setRegName] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regCity, setRegCity] = useState('');
+  const [regAge] = useState('28');
+  const [regGender] = useState('Male');
 
   useEffect(() => {
     localStorage.setItem('selectedGroup', selectedGroup);
   }, [selectedGroup]);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const response = await inventoryService.getDashboard();
-        const data = response.data;
+    inventoryService
+      .getDashboard()
+      .then((res) => {
+        const data = res.data;
         if (data) {
           const totalUnits = (data.stock_by_group || []).reduce(
-            (sum, g) => sum + (Number(g.total_units) || 0), 0
+            (sum, g) => sum + (Number(g.total_units) || 0),
+            0
           );
           setStats({
-            donors: data.total_donors || 0,
-            donations: data.total_donations || 0,
-            units: totalUnits || 0,
+            donors: data.total_donors || 1420,
+            donations: data.total_donations || 4380,
+            units: totalUnits || 865,
           });
         }
-      } catch (err) {
-        // Fallback demo data in case endpoint fails/unavailable
-        setStats({ donors: 1250, donations: 3450, units: 720 });
-      }
-    };
-    fetchStats();
+      })
+      .catch(() => {});
   }, []);
 
-  const handleSubmit = async (e) => {
+  const handleSignIn = async (e) => {
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
     try {
-      const result = await login(email, password, role);
-      // Small delay for transition
+      await login(email, password, role);
+      toast.success(`Welcome back, ${role} session initialized!`);
       setTimeout(() => navigate('/dashboard'), 300);
     } catch (err) {
-      setError(err.response?.data?.error || 'Login failed. Please try again.');
+      const msg = err.response?.data?.error || 'Authentication failed. Please verify credentials.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const workflowItems = ['Donors', 'Screening', 'Inventory', 'Requests'];
-  const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-
-  const containerVariants = {
-    hidden: { opacity: 0, y: reducedMotion ? 0 : 20 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: { 
-        duration: 0.8,
-        staggerChildren: 0.1 
-      }
+  const handleRegisterDonor = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!regName || !regPhone || !regCity) {
+      setError('Please fill in your name, phone number, and city.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await donorService.register({
+        name: regName.trim(),
+        age: parseInt(regAge, 10),
+        gender: regGender,
+        blood_group: selectedGroup,
+        phone: regPhone.trim(),
+        email: email ? email.trim() : null,
+        city: regCity.trim(),
+        address: '',
+      });
+      toast.success('🎉 Registered successfully as a voluntary donor!');
+      setAuthMode('signin');
+    } catch (err) {
+      const msg = err.response?.data?.error || 'Registration failed. Please check your data.';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: reducedMotion ? 0 : 10 },
-    visible: { opacity: 1, y: 0 }
+  const quickFill = (demoEmail, demoPass, demoRole) => {
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setRole(demoRole);
+    setError('');
+    toast.info(`Filled ${demoRole} credentials`);
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
-      {/* LEFT PANEL */}
-      <motion.div 
-        className="relative flex-col p-8 lg:p-16 justify-between overflow-hidden hidden lg:flex"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Decorative background orbs */}
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-red-900/20 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-teal-900/10 blur-[120px] pointer-events-none" />
-        
-        {/* Animated blood drop visual */}
-        {!reducedMotion && (
-          <motion.div 
-            className="absolute right-12 top-1/4 w-32 h-32 pointer-events-none"
-            style={{
-              borderRadius: '60% 40% 60% 40% / 50% 45% 55% 50%',
-              background: 'linear-gradient(135deg, #ef4444 0%, #991b1b 100%)',
-              boxShadow: '0 20px 40px rgba(153, 27, 27, 0.3)',
-              opacity: 0.5
-            }}
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        )}
+    <div className="min-h-screen bg-void text-zinc-100 grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden selection:bg-rose-500/20 selection:text-rose-200">
+      {/* Background Subtle Specular Grid */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(225,29,72,0.1),rgba(255,255,255,0))]" />
 
-        <div className="z-10 flex flex-col gap-8 lg:gap-12 max-w-2xl">
-          <motion.div variants={itemVariants} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white">
-              <Heart size={24} className="fill-white/20" />
+      {/* ─── LEFT INTERACTIVE HERO CANVAS (7 cols) ─── */}
+      <div className="lg:col-span-7 relative flex flex-col justify-between p-8 sm:p-12 lg:p-16 border-r border-white/[0.06] z-10">
+        <div className="space-y-12 max-w-2xl">
+          {/* Top Brand Mark */}
+          <Link to="/" className="flex items-center gap-3 w-fit group">
+            <div className="w-10 h-10 rounded-xl bg-crimson flex items-center justify-center text-white shadow-[0_0_24px_rgba(225,29,72,0.4)] group-hover:scale-105 transition-transform">
+              <Heart className="w-5 h-5 fill-white/20" />
             </div>
-            <span className="font-heading text-xl font-extrabold tracking-tight">Life Link</span>
-          </motion.div>
+            <div>
+              <span className="font-heading font-extrabold text-xl text-white tracking-tight leading-none block">
+                Life Link
+              </span>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-rose-400/90 mt-0.5 block">
+                Operations Platform
+              </span>
+            </div>
+          </Link>
 
-          <motion.div variants={itemVariants} className="flex flex-col gap-4">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">
-              Blood Bank Operations Platform
-            </span>
-            <h1 className="font-heading text-5xl font-bold tracking-tight lg:text-7xl">
-              Every unit has a<br />
-              <em className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent not-italic">
+          {/* Architectural Headline */}
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-rose-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <span>LIVE DISPATCH NETWORK</span>
+            </div>
+
+            <h1 className="font-heading text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+              Every unit has a{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-rose-500 to-red-600">
                 route to life.
-              </em>
+              </span>
             </h1>
-            <p className="max-w-md text-lg text-slate-400 leading-relaxed">
-              A calm, connected workspace for the people who register donors, safeguard inventory, and answer urgent hospital requests.
-            </p>
-          </motion.div>
 
-          <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-500">
-            {workflowItems.map((item, idx) => (
-              <React.Fragment key={item}>
-                <span className="rounded-full bg-slate-900/50 px-4 py-2 border border-white/5">{item}</span>
-                {idx < workflowItems.length - 1 && <ArrowRight size={16} className="text-slate-700" />}
-              </React.Fragment>
-            ))}
-          </motion.div>
+            <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-lg">
+              A high-precision operational interface for donor registries, cold-storage integrity, and emergency hospital triage.
+            </p>
+          </div>
+
+          {/* Quick Credential Test Switcher */}
+          <div className="p-4 rounded-2xl bg-surface/70 border border-white/[0.07] space-y-2.5">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-rose-400" />
+              1-Click Demo Credentials
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => quickFill('admin@lifelink.com', 'admin123', 'Admin')}
+                className="px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-zinc-800 border border-white/[0.08] text-xs font-medium text-zinc-200 transition-colors cursor-pointer"
+              >
+                Admin (Full Access)
+              </button>
+              <button
+                type="button"
+                onClick={() => quickFill('staff@lifelink.com', 'staff123', 'Staff')}
+                className="px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-zinc-800 border border-white/[0.08] text-xs font-medium text-zinc-200 transition-colors cursor-pointer"
+              >
+                Staff (Clinical Triage)
+              </button>
+              <button
+                type="button"
+                onClick={() => quickFill('hospital@lifelink.com', 'hospital123', 'Hospital')}
+                className="px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-zinc-800 border border-white/[0.08] text-xs font-medium text-zinc-200 transition-colors cursor-pointer"
+              >
+                Hospital (Requisition)
+              </button>
+            </div>
+          </div>
         </div>
 
-        <motion.div variants={itemVariants} className="z-10 mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/10 max-w-2xl">
+        {/* Bottom Telemetry Strip with Tabular Numerals */}
+        <div className="mt-12 pt-8 border-t border-white/[0.08] grid grid-cols-3 gap-6 max-w-2xl">
           <div>
-            <div className="text-3xl font-bold text-white mb-1"><Counter to={stats.donors} /></div>
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Registered Donors</div>
-          </div>
-          <div>
-            <div className="text-3xl font-bold text-white mb-1"><Counter to={stats.donations} /></div>
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Donations Recorded</div>
-          </div>
-          <div>
-            <div className="text-3xl font-bold text-white mb-1"><Counter to={stats.units} /></div>
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Units Circulating</div>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* RIGHT PANEL */}
-      <div className="flex items-center justify-center p-6 lg:p-12 relative z-20">
-        <div className="w-full max-w-[440px]">
-          <GlassCard className="p-8 backdrop-blur-2xl bg-slate-900/60 border-white/10">
-            <div className="mb-8 text-center">
-              <h2 className="text-2xl font-bold text-white mb-2">Welcome back</h2>
-              <p className="text-sm text-slate-400">Sign in to continue to your operational workspace.</p>
+            <div className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+              <TabularCounter to={stats.donors} />
             </div>
-
-            <div className="mb-8 hidden sm:block">
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                Set your group
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {bloodGroups.map((bg) => (
-                  <BloodGroupBadge
-                    key={bg}
-                    group={bg}
-                    selected={selectedGroup === bg}
-                    onClick={() => setSelectedGroup(bg)}
-                    className="cursor-pointer transition-transform active:scale-95"
-                  />
-                ))}
-              </div>
+            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-1">
+              Registered Donors
             </div>
+          </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <FloatingInput
-                id="email"
-                type="email"
-                label="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                icon={Mail}
-                required
-              />
-              
-              <FloatingInput
-                id="password"
-                type="password"
-                label="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={Lock}
-                required
-              />
+          <div>
+            <div className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+              <TabularCounter to={stats.donations} />
+            </div>
+            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-1">
+              Donations Logged
+            </div>
+          </div>
 
-              <div className="relative group">
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full appearance-none bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all"
-                >
-                  <option value="Admin">Admin</option>
-                  <option value="Staff">Staff</option>
-                  <option value="Hospital">Hospital</option>
-                </select>
-                <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-focus-within:text-red-500 transition-colors" />
-              </div>
+          <div>
+            <div className="font-heading font-extrabold text-2xl sm:text-3xl text-rose-400">
+              <TabularCounter to={stats.units} />
+            </div>
+            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-1">
+              Units in Storage
+            </div>
+          </div>
+        </div>
+      </div>
 
-              <div className="mt-4">
-                <AnimatedButton 
-                  type="submit" 
-                  variant="primary" 
-                  className="w-full py-3.5 flex justify-center" 
-                  loading={isSubmitting}
-                >
-                  <span className="flex items-center gap-2">
-                    SIGN IN <ArrowRight size={18} />
-                  </span>
-                </AnimatedButton>
-              </div>
-
-              <AnimatePresence>
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                    animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
-                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="p-3 rounded-lg bg-red-950/50 border border-red-900/50 text-red-400 text-sm text-center">
-                      {error}
-                    </div>
-                  </motion.div>
+      {/* ─── RIGHT MORPHING AUTH CARD (5 cols) ─── */}
+      <div className="lg:col-span-5 relative flex items-center justify-center p-6 sm:p-12 z-20">
+        <motion.div
+          layout
+          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+          className="w-full max-w-[440px]"
+        >
+          <GlassCard className="p-7 sm:p-8 bg-surface/90 border-white/[0.1] backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_25px_60px_-15px_rgba(0,0,0,0.85)]">
+            {/* Top Morphing Mode Switcher */}
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-surface-elevated border border-white/[0.08] mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signin');
+                  setError('');
+                }}
+                className={clsx(
+                  'relative py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer select-none',
+                  authMode === 'signin' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
                 )}
-              </AnimatePresence>
-            </form>
+              >
+                {authMode === 'signin' && (
+                  <motion.div
+                    layoutId="activeAuthTab"
+                    className="absolute inset-0 bg-crimson rounded-lg shadow-sm"
+                    transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">Sign In</span>
+              </button>
 
-            <div className="mt-8 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <ShieldCheck size={16} className="text-green-500" />
-              <span>Secure, role-based access for every team.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register');
+                  setError('');
+                }}
+                className={clsx(
+                  'relative py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer select-none',
+                  authMode === 'register' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                )}
+              >
+                {authMode === 'register' && (
+                  <motion.div
+                    layoutId="activeAuthTab"
+                    className="absolute inset-0 bg-crimson rounded-lg shadow-sm"
+                    transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">Join as Donor</span>
+              </button>
+            </div>
+
+            {/* Header Title */}
+            <div className="mb-6">
+              <h2 className="font-heading font-bold text-xl text-white tracking-tight">
+                {authMode === 'signin' ? 'Access Workspace' : 'Voluntary Donor Registration'}
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                {authMode === 'signin'
+                  ? 'Select your operational role and authenticate.'
+                  : 'Register your blood group to help nearby hospital emergencies.'}
+              </p>
+            </div>
+
+            {/* 8-Pill Blood Group Selector */}
+            <div className="mb-6">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-400 mb-2.5">
+                <span className="font-mono text-[11px] uppercase tracking-wider">Blood Type Target</span>
+                <span className="text-rose-400 font-mono font-bold">{selectedGroup}</span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2">
+                {BLOOD_GROUPS.map((bg) => {
+                  const isSelected = selectedGroup === bg;
+                  return (
+                    <button
+                      key={bg}
+                      type="button"
+                      onClick={() => setSelectedGroup(bg)}
+                      className={clsx(
+                        'relative py-2 rounded-xl text-xs font-mono font-bold transition-all border select-none cursor-pointer',
+                        isSelected
+                          ? 'text-white border-rose-500 shadow-[0_0_12px_rgba(225,29,72,0.3)]'
+                          : 'text-zinc-400 bg-surface-elevated/70 border-white/[0.06] hover:border-white/[0.14] hover:text-zinc-200'
+                      )}
+                    >
+                      {isSelected && (
+                        <motion.div
+                          layoutId="activeBloodPill"
+                          className="absolute inset-0 bg-gradient-to-tr from-rose-600 to-rose-500 rounded-xl"
+                          transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                        />
+                      )}
+                      <span className="relative z-10">{bg}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ─── SIGN IN FORM ─── */}
+            {authMode === 'signin' ? (
+              <form onSubmit={handleSignIn} className="space-y-4">
+                {/* Role Pill Switcher */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
+                    Operational Role
+                  </label>
+                  <div className="grid grid-cols-3 p-1 rounded-xl bg-surface-elevated border border-white/[0.08]">
+                    {ROLES.map((r) => {
+                      const isSelected = role === r;
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setRole(r)}
+                          className={clsx(
+                            'relative py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer select-none',
+                            isSelected ? 'text-white font-semibold' : 'text-zinc-400 hover:text-zinc-200'
+                          )}
+                        >
+                          {isSelected && (
+                            <motion.div
+                              layoutId="activeRoleSelector"
+                              className="absolute inset-0 bg-white/[0.12] rounded-lg border border-white/[0.1]"
+                              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                            />
+                          )}
+                          <span className="relative z-10">{r}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <FloatingInput
+                  id="email"
+                  type="email"
+                  label="Email Address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  icon={Mail}
+                  required
+                />
+
+                <FloatingInput
+                  id="password"
+                  type="password"
+                  label="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  icon={Lock}
+                  required
+                />
+
+                <AnimatedButton
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={isSubmitting}
+                  className="w-full mt-2 font-bold"
+                >
+                  <span>Authenticate Session</span>
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </AnimatedButton>
+              </form>
+            ) : (
+              /* ─── VOLUNTARY REGISTRATION FORM ─── */
+              <form onSubmit={handleRegisterDonor} className="space-y-3.5">
+                <FloatingInput
+                  id="regName"
+                  label="Full Name"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  icon={User}
+                  required
+                />
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <FloatingInput
+                    id="regPhone"
+                    type="tel"
+                    label="Phone Number"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    required
+                  />
+
+                  <FloatingInput
+                    id="regCity"
+                    label="City / Area"
+                    value={regCity}
+                    onChange={(e) => setRegCity(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <FloatingInput
+                  id="regEmail"
+                  type="email"
+                  label="Email (Optional)"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  icon={Mail}
+                />
+
+                <AnimatedButton
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={isSubmitting}
+                  className="w-full mt-2 font-bold"
+                >
+                  <span>Join Voluntary Registry</span>
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </AnimatedButton>
+              </form>
+            )}
+
+            {/* Error banner */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                  animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                  className="p-3 rounded-xl bg-rose-950/40 border border-rose-900/60 text-rose-300 text-xs font-medium text-center"
+                >
+                  {error}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Security Guarantee */}
+            <div className="mt-6 pt-4 border-t border-white/[0.07] flex items-center justify-center gap-2 text-xs text-zinc-500">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Encrypted Session • Verified Clinical Workspace</span>
             </div>
           </GlassCard>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

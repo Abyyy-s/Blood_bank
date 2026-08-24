@@ -4,100 +4,93 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
 
-const Modal = ({
+export default function Modal({
   isOpen,
   onClose,
   title,
   subtitle,
   children,
-  size = 'md'
-}) => {
+  size = 'md',
+}) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        onClose?.();
       }
     };
-
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      document.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = 'unset';
+      window.addEventListener('keydown', handleKeyDown);
     }
-
     return () => {
-      document.body.style.overflow = 'unset';
-      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  const sizeClasses = {
+  const sizes = {
     sm: 'max-w-md',
     md: 'max-w-lg',
-    lg: 'max-w-2xl'
+    lg: 'max-w-2xl',
+    xl: 'max-w-3xl',
   };
 
-  const modalContent = (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md"
             aria-hidden="true"
           />
-          
+
+          {/* Modal Container */}
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-labelledby={title ? "modal-title" : undefined}
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
             className={clsx(
-              "relative w-full bg-[rgba(15,23,42,0.85)] border border-[rgba(255,255,255,0.08)] backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]",
-              sizeClasses[size]
+              'relative w-full rounded-2xl bg-surface-elevated/95 border border-white/[0.1] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_25px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl p-6 sm:p-7 z-10 my-8 overflow-hidden',
+              sizes[size]
             )}
           >
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.07]">
               <div>
-                {title && (
-                  <h2 id="modal-title" className="text-xl font-bold text-slate-100">
-                    {title}
-                  </h2>
-                )}
+                <h3 className="font-heading font-bold text-lg text-zinc-100 tracking-tight">
+                  {title}
+                </h3>
                 {subtitle && (
-                  <p className="text-sm text-slate-400 mt-1">
+                  <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
                     {subtitle}
                   </p>
                 )}
               </div>
+
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
                 aria-label="Close dialog"
               >
-                <X size={20} />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            
-            <div className="p-5 overflow-y-auto">
-              {children}
-            </div>
+
+            {/* Content Body */}
+            <div className="mt-5">{children}</div>
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
-
-  if (typeof document === 'undefined') return null;
-  
-  return createPortal(modalContent, document.body);
-};
-
-export default Modal;
+}
