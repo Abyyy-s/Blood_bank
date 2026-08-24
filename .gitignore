@@ -23,3 +23,10 @@ instance/
 .idea/
 .DS_Store
 Thumbs.db
+
+node_modules/
+*/node_modules/
+.venv/
+__pycache__/
+dist/
+build/
