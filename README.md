@@ -1,10 +1,10 @@
-# Life Link — Blood Bank Management System
+ # Life Link — Blood Bank Management System
 
 A full-stack blood bank management system for managing donors, donations, blood inventory, hospital requests, notifications, and role-based access.
 
 Built with **Python, Flask, MySQL, HTML, CSS, and Vanilla JavaScript**.
-
-## ✨ Features
+      
+## ✨ Featuress
 
 - 👤 Donor registration and management
 - 🩸 Donation recording with component expiry tracking
