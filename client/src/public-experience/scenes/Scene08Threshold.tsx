@@ -56,7 +56,7 @@ export function Scene08Threshold() {
             </div>
             <div className="font-display font-bold text-xl text-primary-text">System Administrator</div>
             <p className="font-body text-xs text-secondary-text leading-relaxed">
-              Full governance authority over all 6 workstations, cryptographic audit ledger, system telemetry, and user access.
+              Full governance authority over all 6 workstations, audit ledger, system telemetry, and user access.
             </p>
           </div>
 

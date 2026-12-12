@@ -116,7 +116,7 @@ describe("Phase 9 Production Release E2E Workflows", () => {
 
     // RoleGuard blocks Staff from Audit Ledger
     expect(screen.getByText("ACCESS DENIED: ROLE RESTRICTION")).toBeInTheDocument();
-    expect(screen.queryByText(/Cryptographic Audit & Governance Ledger/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Audit & Governance Ledger/i)).not.toBeInTheDocument();
   });
 
   // FLOW D — HOSPITAL WORKFLOW & ROLE RESTRICTIONS

@@ -102,6 +102,6 @@ describe("Role Security & Protected Route Boundary Integration Suite", () => {
 
     // Should render Access Denied guard notice
     expect(screen.getByText("ACCESS DENIED: ROLE RESTRICTION")).toBeInTheDocument();
-    expect(screen.queryByText(/Cryptographic Audit & Governance Ledger/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Audit & Governance Ledger/i)).not.toBeInTheDocument();
   });
 });

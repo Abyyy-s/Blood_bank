@@ -34,7 +34,7 @@ describe("WorkspaceNavigation Role-Aware Suite", () => {
     expect(screen.getByText("Cryogenic Vault Matrix")).toBeInTheDocument();
     expect(screen.getByText("Deterministic FIFO Allocator")).toBeInTheDocument();
     expect(screen.getByText("Hospital Requisitions & Dispatch")).toBeInTheDocument();
-    expect(screen.getByText("Cryptographic Audit Ledger")).toBeInTheDocument();
+    expect(screen.getByText("Audit Ledger")).toBeInTheDocument();
   });
 
   it("filters workstations for Hospital role to authorized scopes", async () => {
@@ -59,6 +59,6 @@ describe("WorkspaceNavigation Role-Aware Suite", () => {
     expect(screen.getByText("Workstations (2)")).toBeInTheDocument();
     expect(screen.getByText("Cryogenic Vault Matrix")).toBeInTheDocument();
     expect(screen.getByText("Hospital Requisitions & Dispatch")).toBeInTheDocument();
-    expect(screen.queryByText("Cryptographic Audit Ledger")).not.toBeInTheDocument();
+    expect(screen.queryByText("Audit Ledger")).not.toBeInTheDocument();
   });
 });

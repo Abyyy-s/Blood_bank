@@ -52,10 +52,10 @@ export function AuditLedgerPage() {
           <ShieldCheck className="w-6 h-6 text-laser-emerald shrink-0" />
           <div>
             <div className="font-display font-bold text-base uppercase tracking-tight text-primary-text">
-              Cryptographic Audit & Governance Ledger
+              Audit & Governance Ledger
             </div>
             <div className="text-[11px] font-mono text-secondary-text">
-              Immutable Technical Event Stream • Authoritative Security Log
+              Recorded actions and change details
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export function AuditLedgerPage() {
         {/* Logs Table */}
         <div className="lg:col-span-7 border border-structural-line rounded-xl bg-chamber overflow-hidden shadow-md">
           <div className="p-3.5 border-b border-structural-line flex items-center justify-between font-mono font-bold text-primary-text text-xs">
-            <span>IMMUTABLE AUDIT EVENTS ({totalCount})</span>
+            <span>AUDIT EVENTS ({totalCount})</span>
             {isLoading && <span className="text-secondary-text font-normal">Syncing...</span>}
           </div>
 
@@ -163,7 +163,7 @@ export function AuditLedgerPage() {
                   <span className="text-secondary-text">LOG #{selectedLog.id}</span>
                 </div>
                 <div className="text-secondary-text">Actor: {selectedLog.user_email || `User ID ${selectedLog.user_id}`}</div>
-                <div className="text-secondary-text">IP: {selectedLog.ip_address || "127.0.0.1"}</div>
+                <div className="text-secondary-text">IP: {selectedLog.ip_address || "Unavailable"}</div>
                 <div className="text-secondary-text">Timestamp: {selectedLog.timestamp}</div>
               </div>
 

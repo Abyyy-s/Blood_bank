@@ -141,7 +141,7 @@ export function App() {
                   }
                 />
 
-                {/* Workstation 6: Cryptographic Audit Ledger */}
+                {/* Workstation 6: Audit Ledger */}
                 <Route
                   path="audit"
                   element={

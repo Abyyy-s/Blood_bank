@@ -71,7 +71,7 @@ def create_app(config_name=None):
             "status": "healthy" if db_status == "healthy" else "degraded",
             "database": db_status,
             "environment": app.config.get("ENV", "development"),
-            "version": "2.0.0-phase4-requisitions-fifo"
+            "version": "2.0.0"
         }), 200 if db_status == "healthy" else 503
 
     return app

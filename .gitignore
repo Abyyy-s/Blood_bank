@@ -34,3 +34,6 @@ build/
 *.tsbuildinfo
 .pytest_cache/
 .demo/
+
+client/test-results/
+client/playwright-report/

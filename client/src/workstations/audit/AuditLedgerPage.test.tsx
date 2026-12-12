@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { AuthProvider } from "@/auth/AuthContext";
 import { AuditLedgerPage } from "./AuditLedgerPage";
 
-describe("Workstation 6: Cryptographic Audit Ledger Suite", () => {
+describe("Workstation 6: Audit Ledger Suite", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -57,7 +57,7 @@ describe("Workstation 6: Cryptographic Audit Ledger Suite", () => {
       );
     });
 
-    expect(screen.getByText(/Cryptographic Audit & Governance Ledger/i)).toBeInTheDocument();
+    expect(screen.getByText(/Audit & Governance Ledger/i)).toBeInTheDocument();
     expect(screen.getAllByText("ALLOCATE_REQUEST").length).toBeGreaterThan(0);
     expect(screen.getByText("#991")).toBeInTheDocument();
   });

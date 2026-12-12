@@ -57,7 +57,7 @@ describe("CommandPalette Navigation Suite", () => {
     const input = screen.getByPlaceholderText(/Type a command or search/i);
     fireEvent.change(input, { target: { value: "Audit" } });
 
-    expect(screen.getByText("Open Cryptographic Audit Ledger")).toBeInTheDocument();
+    expect(screen.getByText("Open Audit Ledger")).toBeInTheDocument();
     expect(screen.queryByText("Open Donor Screening & Intake")).not.toBeInTheDocument();
   });
 });

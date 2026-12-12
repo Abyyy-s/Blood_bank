@@ -74,7 +74,7 @@ export function WorkspaceViewport() {
                           {ws.id === "inventory" && "Cryo stock & serialized ledger"}
                           {ws.id === "allocate" && "Trauma demand & FIFO matching"}
                           {ws.id === "hospital" && "ICU orders & courier dispatch"}
-                          {ws.id === "audit" && "Cryptographic governance trail"}
+                          {ws.id === "audit" && "Activity and audit history"}
                         </div>
                       </div>
 

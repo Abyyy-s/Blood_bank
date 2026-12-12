@@ -21,6 +21,14 @@ The project explores a practical database problem. When two requests compete for
 > [!IMPORTANT]
 > **Demonstration only.** This project uses synthetic records and shared accounts. Anyone with access can change the demo data. Keep it isolated, use fictional details and never enter real patient or donor information. The software has not been validated for clinical use.
 
+## Academic Edition · v2.0.0
+
+[Release notes](docs/releases/v2.0.0.md) · [Changelog](CHANGELOG.md) · [Browser tests](client/e2e/showcase.spec.ts)
+
+| Public walkthrough | Admin workspaces | Inventory and unit detail |
+| --- | --- | --- |
+| [![Life Link home](docs/screenshots/welcome.webp)](docs/screenshots/welcome.webp) | [![Admin overview](docs/screenshots/workspaces.webp)](docs/screenshots/workspaces.webp) | [![Inventory lookup](docs/screenshots/inventory.webp)](docs/screenshots/inventory.webp) |
+
 ## Quick start
 
 For a fresh clone, use **Git, Docker with Compose v2, and OpenSSL** in a Linux or macOS shell. Docker builds the frontend and API, starts MariaDB, applies migrations and loads the sample data. You do not need a separate SQL import.
@@ -96,9 +104,9 @@ The [workspace menu](client/src/shell/workstations.ts) changes with the signed-i
 | 📦 Cryogenic Vault Matrix | Review inventory by group and component, find a unit by identifier and inspect its status | ✓ | ✓ | ✓ |
 | 🏥 Hospital Requisitions & Dispatch | Submit a request with group, component, quantity and urgency, then follow its status | ✓ | — | ✓ |
 | 🚚 Deterministic FIFO Allocator | Review pending requests, approve or reject, reserve units and record dispatch details | ✓ | ✓ | — |
-| 📋 Cryptographic Audit Ledger | Filter recorded events and inspect the action, actor, entity and available change details | ✓ | — | — |
+| 📋 Audit Ledger | Filter recorded events and inspect the action, actor, entity and available change details | ✓ | — | — |
 
-The Hospital account sees requests for its own hospital. Staff handle approval and dispatch in the allocator. The audit screen displays database records. Its name does not imply independent cryptographic verification.
+The Hospital account sees requests for its own hospital. Staff handle approval and dispatch in the allocator. The audit screen displays database records. Telemetry and courier examples are simulated.
 
 ## Demo walkthrough
 
@@ -248,8 +256,28 @@ python -m venv .venv
 python -m pip install -r requirements.txt pytest
 export MYSQL_DB=lifelink_test_demo
 export MYSQL_TEST_DB=lifelink_test_demo
-python -m backend.demo
+python -m backend.demo --accounts-only
 python -m pytest tests -q
+```
+
+The accounts-only mode creates demo logins without the inventory that would interfere with allocation tests. Use a fresh, empty database for each clean test run.
+
+### Browser checks
+
+The two Playwright tests create synthetic records and dispatch a request. Use a second empty database ending in `_demo` with the same test server credentials. With the Python environment active and the frontend built, start the disposable web server.
+
+```sh
+export MYSQL_DB=lifelink_browser_demo
+python -m backend.demo
+gunicorn -b 127.0.0.1:8091 backend.showcase:app
+```
+
+In another terminal from the repository root, run the browser checks. Stop the disposable server with Ctrl+C afterward.
+
+```sh
+cd client
+npx playwright install --only-shell chromium
+npm run test:e2e
 ```
 
 [Back to quick start](#quick-start)

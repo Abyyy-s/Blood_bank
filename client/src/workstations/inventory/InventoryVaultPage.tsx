@@ -103,7 +103,7 @@ export function InventoryVaultPage() {
             </div>
             <div className="text-[11px] font-mono text-secondary-text flex items-center gap-2">
               <Thermometer className="w-3.5 h-3.5 text-cryo-cobalt" />
-              Thermal Baseline: <span className="text-laser-emerald font-bold">3.8°C Nominal (1.0°C – 6.0°C)</span>
+              Simulated temperature: <span className="text-laser-emerald font-bold">3.8°C</span>
             </div>
           </div>
         </div>
@@ -313,7 +313,7 @@ export function InventoryVaultPage() {
                 </div>
                 <div className="flex justify-between p-2 rounded bg-quartz/20 border border-structural-line">
                   <span className="text-secondary-text">Location:</span>
-                  <span className="text-laser-emerald font-bold">Vault Chamber A1</span>
+                  <span className="text-laser-emerald font-bold">{selectedUnit.storage_location || "Not recorded"}</span>
                 </div>
               </div>
             </div>

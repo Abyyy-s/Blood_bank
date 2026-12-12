@@ -70,7 +70,7 @@ def populate():
             allocation.dispatch_request(number, 'Demo Courier', f'DEMO-{i:04}', user_id=2)
 
 
-def prepare():
+def prepare(accounts_only=False):
     app = create_app('development')
     if not app.config['MYSQL_DB'].endswith('_demo'):
         raise RuntimeError('Use a dedicated database ending in _demo.')
@@ -87,8 +87,13 @@ def prepare():
         for role in roles:
             execute_query('UPDATE users SET password=%s WHERE email=%s',
                           (hash_password(role + '123'), role + '@lifelink.com'), fetch='none')
-        populate()
+        if not accounts_only:
+            populate()
 
 
 if __name__ == '__main__':
-    prepare()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--accounts-only", action="store_true",
+                        help="Prepare an empty database for isolated backend tests.")
+    prepare(accounts_only=parser.parse_args().accounts_only)

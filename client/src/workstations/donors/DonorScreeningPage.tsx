@@ -366,7 +366,7 @@ export function DonorScreeningPage() {
         isOpen={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
         title="Register New Blood Donor"
-        description="Record demographics and contact information into the immutable donor registry."
+        description="Record demographics and contact information into the donor registry."
       >
         <form onSubmit={handleRegisterDonor} className="space-y-4">
           <FormField label="Full Name" required>

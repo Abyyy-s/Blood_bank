@@ -12,3 +12,6 @@ client/dist
 **/__pycache__
 **/*.tsbuildinfo
 **/.env*
+
+client/test-results
+client/playwright-report

@@ -67,13 +67,13 @@ export function TopBar({
       <div className="hidden 2xl:flex items-center gap-4 font-mono text-[11px] text-secondary-text bg-quartz/70 px-3 py-1 rounded-full border border-structural-line">
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-laser-emerald" />
-          Demo · SYNC 1.0 Hz
+          Academic demo · v2.0.0
         </span>
         <span className="border-l border-structural-line pl-3 text-cryo-cobalt font-semibold">
-          VAULT: 3.8°C
+          SIMULATED VAULT: 3.8°C
         </span>
         <span className="border-l border-structural-line pl-3 text-arterial-crimson font-semibold">
-          EMERGENCY QUEUE: 0
+          SYNTHETIC DATA
         </span>
       </div>
 

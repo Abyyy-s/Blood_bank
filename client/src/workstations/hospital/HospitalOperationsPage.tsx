@@ -86,7 +86,7 @@ export function HospitalOperationsPage() {
               Hospital Operations & Dispatch Terminal
             </div>
             <div className="text-[11px] font-mono text-secondary-text">
-              ICU Emergency Blood Ordering • Active Cold-Chain Courier Tracking
+              Hospital blood requests and dispatch status
             </div>
           </div>
         </div>
@@ -196,13 +196,13 @@ export function HospitalOperationsPage() {
           <div className="flex items-center justify-between pb-3 border-b border-structural-line font-bold text-primary-text">
             <span className="flex items-center gap-2">
               <Truck className="w-4 h-4 text-cryo-cobalt" />
-              COLD-CHAIN COURIER TRANSIT
+              REQUEST STATUS
             </span>
           </div>
 
           {!selectedReq ? (
             <div className="p-12 text-center text-secondary-text">
-              Select a requisition to track cold-chain courier telemetry and bedside verification.
+              Select a request to review its current status.
             </div>
           ) : (
             <div className="space-y-4">
@@ -225,12 +225,12 @@ export function HospitalOperationsPage() {
                 </div>
               </div>
 
-              <CaliperDivider label="COLD-CHAIN TELEMETRY PROBE" />
+              <CaliperDivider label="SIMULATED TRANSIT EXAMPLE" />
 
-              {selectedReq.status === "Dispatched" || selectedReq.status === "Allocated" ? (
+              {selectedReq.status === "Dispatched" ? (
                 <div className="p-3 rounded bg-quartz/30 border border-structural-line space-y-3">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-secondary-text">Active Courier:</span>
+                    <span className="text-secondary-text">Example courier:</span>
                     <span className="font-bold text-primary-text">Cold-Chain Express Logistics</span>
                   </div>
 
@@ -238,17 +238,17 @@ export function HospitalOperationsPage() {
                     <span className="flex items-center gap-1.5 text-cryo-cobalt font-bold">
                       <Thermometer className="w-4 h-4" /> Transit Probe:
                     </span>
-                    <span className="text-laser-emerald font-bold">3.6°C (COMPLIANT 1.0–6.0°C)</span>
+                    <span className="text-laser-emerald font-bold">3.6°C (simulated)</span>
                   </div>
 
                   <div className="p-2 rounded bg-laser-emerald/10 border border-laser-emerald/30 text-[10px] text-laser-emerald font-semibold flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4" /> Thermal seal intact. Courier estimated arrival in 12 mins.
+                    <ShieldCheck className="w-4 h-4" /> Illustration only. No live tracking or sensor feed.
                   </div>
                 </div>
               ) : (
                 <div className="p-6 text-center text-secondary-text text-[11px] bg-quartz/20 rounded border border-structural-line">
                   <AlertCircle className="w-4 h-4 mx-auto mb-1 text-secondary-text" />
-                  Requisition is awaiting blood bank allocation & courier dispatch.
+                  No dispatch recorded for this request.
                 </div>
               )}
             </div>
