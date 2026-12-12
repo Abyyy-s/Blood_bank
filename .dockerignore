@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!backend/
+!backend/**
+!database/
+!database/migrations/
+!database/migrations/*.sql
+!client/
+!client/**
+client/node_modules
+client/dist
+**/__pycache__
+**/*.tsbuildinfo
+**/.env*

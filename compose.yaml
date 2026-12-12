@@ -1,0 +1,32 @@
+name: lifelink-showcase
+services:
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: lifelink_demo
+      MARIADB_USER: showcase
+      MARIADB_PASSWORD: ${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - demo-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: database
+      MYSQL_DB: lifelink_demo
+      MYSQL_USER: showcase
+      MYSQL_PASSWORD: ${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD}
+      FLASK_SECRET_KEY: ${DEMO_SESSION_KEY:?Set DEMO_SESSION_KEY}
+      DEMO_HTTPS: ${DEMO_HTTPS:-false}
+    ports:
+      - "127.0.0.1:8080:8000"
+volumes:
+  demo-data:

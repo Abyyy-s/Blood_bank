@@ -30,3 +30,7 @@ node_modules/
 __pycache__/
 dist/
 build/
+
+*.tsbuildinfo
+.pytest_cache/
+.demo/

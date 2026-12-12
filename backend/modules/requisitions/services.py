@@ -295,7 +295,11 @@ class AllocationService:
                 allocated_by_user_id=user_id,
                 status="Reserved"
             )
-            created_allocations.append({"allocation_id": alloc_id, "unit_id": unit_id, "unit_number": unit["unit_number"]})
+            created_allocations.append({
+                "allocation_id": alloc_id, "unit_id": unit_id, "unit_number": unit["unit_number"],
+                "expiry_date": str(unit["expiry_date"]), "blood_group": unit["blood_group"],
+                "collection_date": str(unit["collection_date"])
+            })
 
             self.audit_repo.record_audit(
                 user_id=user_id,

@@ -63,7 +63,7 @@ def logout():
 @require_auth
 def get_current_user():
     """Return currently authenticated user from session."""
-    return jsonify({"user": g.current_user}), 200
+    return jsonify({"user": g.current_user, "csrf_token": generate_csrf_token()}), 200
 
 
 @auth_bp.route("/profile", methods=["GET"])

@@ -90,7 +90,8 @@ class DonorRepository:
         offset = (page - 1) * page_size
         items_query = f"""
             SELECT donor_id, name, age, gender, blood_group, phone, email, address, 
-                   city, donor_type, is_active, created_at
+                   city, donor_type, is_active, created_at,
+                   (SELECT COUNT(*) FROM donations d WHERE d.donor_id = donors.donor_id) AS total_donations
             FROM donors
             {where_clause}
             ORDER BY donor_id DESC

@@ -118,6 +118,16 @@ def run_migrations(config_name=None):
         cursor = conn.cursor()
 
         try:
+            # 001 already creates the canonical relationship on empty databases.
+            if version == "004_align_donor_health_foreign_key":
+                cursor.execute("""
+                    SELECT 1 FROM information_schema.KEY_COLUMN_USAGE
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'donor_health'
+                      AND COLUMN_NAME = 'donor_id' AND REFERENCED_TABLE_NAME = 'donors'
+                      AND CONSTRAINT_NAME = 'fk_donor_health_donor'
+                """)
+                if cursor.fetchone():
+                    statements = []
             for statement in statements:
                 cursor.execute(statement)
 

@@ -39,7 +39,7 @@ def generate_unit_number(bank_id: int = 1, component_type: str = "Whole Blood") 
     Example: LL-1-20260824-9F8C
     """
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
-    random_suffix = secrets.token_hex(2).upper()
+    random_suffix = secrets.token_hex(6).upper()
     return f"LL-{bank_id}-{date_str}-{random_suffix}"
 
 
