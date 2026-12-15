@@ -5,7 +5,6 @@ Scans database/migrations/*.sql, executes unapplied migrations in order,
 and records applied versions in the schema_migrations table.
 """
 
-import os
 import sys
 import logging
 from pathlib import Path
@@ -13,6 +12,7 @@ from pathlib import Path
 import MySQLdb
 
 from backend.config import get_config
+from backend.core.mysql_tls import mysql_tls_options
 
 logger = logging.getLogger(__name__)
 
@@ -27,22 +27,7 @@ def get_migrations_dir() -> Path:
 
 
 def get_connection(config):
-    """Create a secure TLS connection to the database."""
-    ca_path = Path(
-        os.getenv(
-            "MYSQL_SSL_CA",
-            str(
-                Path(__file__).resolve().parents[2]
-                / "isrgrootx1.pem"
-            )
-        )
-    )
-
-    if not ca_path.is_file():
-        raise FileNotFoundError(
-            f"TiDB CA certificate not found: {ca_path}"
-        )
-
+    """Connect for migrations using the same TLS settings as the app."""
     return MySQLdb.connect(
         host=config.MYSQL_HOST,
         port=config.MYSQL_PORT,
@@ -51,7 +36,7 @@ def get_connection(config):
         db=config.MYSQL_DB,
         charset="utf8mb4",
         autocommit=False,
-        ssl={"ca": str(ca_path)}
+        **mysql_tls_options(),
     )
 
 
