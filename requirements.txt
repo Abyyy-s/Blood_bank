@@ -4,3 +4,4 @@ mysqlclient==2.2.7
 python-dotenv==1.2.1
 gunicorn==23.0.0
 ivde ezhuth
+flask-cors==4.4.0.0
