@@ -282,7 +282,7 @@ Configure the following variables in the Render dashboard. Never publish their v
 | `MYSQL_USER` | Database username |
 | `MYSQL_PASSWORD` | Database password |
 | `MYSQL_DB` | Database name (`lifelink_demo`) |
-| `MYSQL_SSL_CA` | Path to the TiDB SSL CA certificate |
+| `MYSQL_SSL_CA` | Optional custom CA path. Render defaults to the bundled CA; local MariaDB and CI leave this unset. |
 | `FLASK_SECRET_KEY` | Secret used to sign Flask sessions |
 | `DEMO_HTTPS` | Set to `true` for HTTPS deployments |
 
