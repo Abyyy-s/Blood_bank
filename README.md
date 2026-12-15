@@ -296,7 +296,7 @@ For local development and demonstration, Docker Compose uses MariaDB 11.4.
 | `DEMO_SESSION_KEY` | Secret used to sign Flask sessions |
 | `DEMO_HTTPS` | Defaults to `false` for local HTTP |
 
-## Development and testing
+## Development and Testing
 
 ### Frontend
 
