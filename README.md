@@ -14,6 +14,38 @@
 
 # Life Link · Blood Bank Management System
 
+
+## 🌐 Live Demo
+
+**Live Website:** https://blood-bank-2y2d.onrender.com
+
+Life Link is deployed as a public demo using Render and TiDB Cloud.
+
+**Deployment Stack:** Docker · Render · TiDB Cloud
+
+The hosted application uses Render's free tier and may take some time to respond after a period of inactivity.
+
+> **Demo Notice:** This application is intended for academic demonstration only. It uses synthetic records and shared demo accounts. Anyone accessing the demo may modify its data. Do not enter real donor, patient or medical information. It has not been validated for clinical use.
+
+---
+
+## 🏆 Hackathon Achievement
+
+**INNOBOT 2.0 - Second Prize**
+
+Life Link was developed as a collaborative team project at **INNOBOT 2.0, organised by the IEEE Robotics and Automation Society (RAS) Kerala Chapter**, where our team secured Second Prize.
+
+### Project Team
+
+- **Aby S Biju** - [GitHub](https://github.com/Abyyy-s)
+- **Abinsha Shukoor** - [GitHub](https://github.com/Abin-Shah)
+- **Hena Mariam Abraham** - [GitHub](https://github.com/Henaabraham)
+- **Parvathi Rajan AV** - [GitHub](https://github.com/parvathi-rajan-av)
+
+---
+
+
+
 Life Link is a full-stack academic project that connects **donor records, laboratory results, blood inventory and hospital requests**. A hospital can request a component, staff can reserve individual units, and an administrator can review who took each action.
 
 The project explores a practical database problem. When two requests compete for the same stock, how can the application prevent double booking and still explain where every unit went? Life Link tracks individual units, locks matching rows during allocation and links each reservation to a request.
@@ -163,12 +195,14 @@ The seed requires a dedicated database whose name ends in `_demo`. It skips an a
 
 ```mermaid
 flowchart TD
-    A[Browser] -->|Port 8080| B[Gunicorn and Flask]
-    B -->|Pages and assets| C[React production build]
-    B -->|API requests| D[Flask blueprints]
-    D --> E[Application services]
-    E --> F[Repositories and SQL transactions]
-    F --> G[(MariaDB)]
+    A[User Browser] --> B[Render Web Service]
+    B --> C[Docker Container]
+    C --> D[Gunicorn and Flask]
+    D --> E[React Production Build]
+    D --> F[Flask API]
+    F --> G[Application Services]
+    G --> H[Repositories and SQL Transactions]
+    H --> I[(TiDB Cloud Database)]
 ```
 
 | Layer | Technologies and source |
@@ -176,7 +210,7 @@ flowchart TD
 | Interface | React 19, TypeScript, Tailwind CSS and Vite. Start with the [routes](client/src/App.tsx), [workspaces](client/src/workstations) and [API client](client/src/api). |
 | Server | Python 3.13, Flask and Gunicorn. The [showcase entry point](backend/showcase.py) serves the built UI and API on the same origin. |
 | Application logic | [Domain modules](backend/modules) separate HTTP routes, service rules and database queries. [Shared utilities](backend/core) handle transactions, sessions, errors and pagination. |
-| Storage | MariaDB 11.4 in Compose. [Versioned migrations](database/migrations) create and update the schema. |
+| Storage | TiDB Cloud for the hosted demo; MariaDB 11.4 for local Docker Compose development. [Versioned migrations](database/migrations) create and update the schema. |
 | Packaging | The [Dockerfile](Dockerfile) builds the frontend and Python dependencies in separate stages. [Compose](compose.yaml) waits for database health before starting the web service. |
 
 ### Database relationships
@@ -220,13 +254,47 @@ The [operations API](backend/modules/operations/routes.py) also includes notific
 
 ## Deployment
 
-Only the web port is published, on loopback. For a hosted presentation, put an access-controlled HTTPS reverse proxy in front of `127.0.0.1:8080`. Forward the entire site, including `/api/`, to the same service. Set `DEMO_HTTPS=true` in `.env.demo` and run the Compose startup command again.
+
+### Hosted Demo — Render and TiDB Cloud
+
+The public Life Link demo is deployed using **Render** and **TiDB Cloud**.
+
+- **Application hosting:** Render Web Service
+- **Containerisation:** Docker
+- **Database hosting:** TiDB Cloud
+- **Database:** `lifelink_demo`
+- **Deployment region:** Singapore
+
+The Render service connects to TiDB Cloud using environment variables configured in the Render dashboard. Database credentials and application secrets are stored as environment variables and are not committed to this repository.
+
+The hosted application uses HTTPS. `DEMO_HTTPS=true` enables secure session cookies.
+
+**Free-tier availability:** The Render service may sleep after a period of inactivity. The first request after sleeping can take some time while the service starts again. The public URL remains unchanged.
+
+### Required Environment Variables
+
+Configure the following variables in the Render dashboard. Never publish their values or commit secrets to GitHub.
+
+| Variable | Purpose |
+| --- | --- |
+| `MYSQL_HOST` | TiDB Cloud database hostname |
+| `MYSQL_PORT` | TiDB Cloud connection port |
+| `MYSQL_USER` | Database username |
+| `MYSQL_PASSWORD` | Database password |
+| `MYSQL_DB` | Database name (`lifelink_demo`) |
+| `MYSQL_SSL_CA` | Path to the TiDB SSL CA certificate |
+| `FLASK_SECRET_KEY` | Secret used to sign Flask sessions |
+| `DEMO_HTTPS` | Set to `true` for HTTPS deployments |
+
+### Local Docker Deployment
+
+For local development and demonstration, Docker Compose uses MariaDB 11.4.
 
 | Compose variable | Purpose |
 | --- | --- |
-| `DEMO_DB_PASSWORD` | Required. Password for the showcase database user. |
-| `DEMO_SESSION_KEY` | Required. Secret used to sign Flask sessions. Changing it invalidates existing sessions. |
-| `DEMO_HTTPS` | Defaults to `false`. Enable secure cookies when serving the demo over HTTPS. |
+| `DEMO_DB_PASSWORD` | Password for the local showcase database user |
+| `DEMO_SESSION_KEY` | Secret used to sign Flask sessions |
+| `DEMO_HTTPS` | Defaults to `false` for local HTTP |
 
 ## Development and testing
 
