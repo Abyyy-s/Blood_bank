@@ -17,7 +17,7 @@
 
 ## 🌐 Live Demo
 
-**Live Website:** https://blood-bank-2y2d.onrender.com
+**Live Website:** https://blood-bank-2yd2.onrender.com
 
 Life Link is deployed as a public demo using Render and TiDB Cloud.
 
