@@ -7,15 +7,14 @@ and repository query helpers.
 
 import functools
 import logging
-import os
 from contextlib import contextmanager
-from pathlib import Path
 
 import MySQLdb
 import MySQLdb.cursors
 from flask import g, current_app
 
 from backend.core.errors import DatabaseError
+from backend.core.mysql_tls import mysql_tls_options
 
 logger = logging.getLogger(__name__)
 
@@ -38,11 +37,6 @@ class Database:
             config = current_app.config
 
             try:
-                ca_path = os.getenv(
-                    "MYSQL_SSL_CA",
-                    str(Path(__file__).resolve().parents[2] / "isrgrootx1.pem")
-                )
-
                 g.db_conn = MySQLdb.connect(
                     host=config["MYSQL_HOST"],
                     port=config["MYSQL_PORT"],
@@ -52,7 +46,7 @@ class Database:
                     charset="utf8mb4",
                     autocommit=False,
                     cursorclass=MySQLdb.cursors.DictCursor,
-                    ssl={"ca": ca_path}
+                    **mysql_tls_options(),
                 )
 
             except MySQLdb.Error as e:
